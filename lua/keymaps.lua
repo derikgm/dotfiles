@@ -1,3 +1,19 @@
+-- Funcion de ayuda
+-- Función que activa modo Visual y luego mueve
+local function visual_select_move(motion)
+    -- Obtener el modo actual
+    local mode = vim.api.nvim_get_mode().mode
+    
+    -- Si NO estamos en modo Visual o Visual de línea/bloque...
+    if not (mode == 'v' or mode == 'V' or mode == '^V') then
+        -- Entrar en modo Visual de carácter (v)
+        vim.cmd('normal! v')
+    end
+    
+    -- Ejecutar el movimiento para expandir la selección
+    vim.cmd('normal! ' .. motion)
+end
+
 -- Indentar selección
 vim.keymap.set('v', '<Tab>', '>gv', { desc = 'Indentar selección' })
 vim.keymap.set('v', '<S-Tab>', '<gv', { desc = 'Dedentar selección' })
@@ -44,7 +60,6 @@ vim.keymap.set('n', '<C-S-s>', '<Cmd>wa<CR>', {desc = 'Guardar todos los archivo
 -- Recargar configuración rápidamente
 vim.keymap.set({'n', 'v'}, '<leader>r', '<cmd>source $MYVIMRC<CR>', { desc = 'Recargar configuración' })
 
-
 -- Control C, X y V
 vim.keymap.set({'n', 'v'}, '<C-c>', '"+y', {desc = 'Copiar al portapapeles'})
 vim.keymap.set('n', '<C-v>', '"+p', {desc = 'Pegar desde el portapapeles'})
@@ -68,52 +83,89 @@ vim.keymap.set({'n', 'i'}, '<C-a>', '<Esc>ggVG', {desc = 'Seleccionar todo el te
 -- ============================================
 
 -- 1. Movimiento por PALABRAS 
-vim.keymap.set({'n', 'v'}, '<C-l>', 'w', { desc = 'Siguiente palabra (como Ctrl+→)' })
-vim.keymap.set({'n', 'v'}, '<C-j>', 'b', { desc = 'Palabra anterior (como Ctrl+←)' })
-vim.keymap.set({'n', 'v'}, '<C-i>', 'k', { desc = 'Párrafo arriba (como Ctrl+↑)' })
-vim.keymap.set({'n', 'v'}, '<C-k>', 'j', { desc = 'Párrafo abajo (como Ctrl+↓)' })
+vim.keymap.set({'n', 'v'}, '<C-Right>', 'w', { desc = 'Siguiente palabra (como Ctrl+→)' })
+vim.keymap.set({'n', 'v'}, '<C-Left>', 'b', { desc = 'Palabra anterior (como Ctrl+←)' })
 
--- 2. Mismo comportamiento en modo INSERTAR (muy útil)
-vim.keymap.set('i', '<C-l>', '<C-o>w', { desc = 'Siguiente palabra en Insertar' })
-vim.keymap.set('i', '<C-j>', '<C-o>b', { desc = 'Palabra anterior en Insertar' })
-vim.keymap.set('i', '<C-i>', '<C-o>k', { desc = 'Párrafo arriba en Insertar' })
-vim.keymap.set('i', '<C-k>', '<C-o>j', { desc = 'Párrafo abajo en Insertar' })
+-- ALTERNATIVA 1: Alt+Shift+Flecha (recomendado para terminales)
+vim.keymap.set({'n', 'i'}, '<C-S-Right>', function() 
+    if vim.api.nvim_get_mode().mode == 'i' then
+        vim.cmd('stopinsert')
+    end
+    visual_select_move('w') 
+end, {desc = 'Seleccionar siguiente palabra'})
 
--- ============================================
--- BONUS: Selección con Shift (Visual fácil)
--- ============================================
--- Convierte Shift+J/K/L/H en iniciar selección visual y mover
-vim.keymap.set('n', '<S-h>', 'v<Left>', { desc = 'Seleccionar carácter izquierdo' })
-vim.keymap.set('n', '<S-l>', 'v<Right>', { desc = 'Seleccionar carácter derecho' })
-vim.keymap.set('n', '<S-k>', 'v<Up>', { desc = 'Seleccionar hacia arriba' })
-vim.keymap.set('n', '<S-j>', 'v<Down>', { desc = 'Seleccionar hacia abajo' })
+vim.keymap.set({'n', 'i'}, '<C-S-Left>', function() 
+    if vim.api.nvim_get_mode().mode == 'i' then
+        vim.cmd('stopinsert')
+    end
+    visual_select_move('b') 
+end, {desc = 'Seleccionar palabra anterior'})
 
--- ============================================
--- BONUS EXTREMO: Reemplazo total de Ctrl+Shift+Flechas
--- ============================================
--- Usa Ctrl+Shift+H/L para seleccionar por palabras
-vim.keymap.set('n', '<C-S-h>', 'vabaw', { desc = 'Seleccionar palabra izquierda' })
-vim.keymap.set('n', '<C-S-l>', 'vaw', { desc = 'Seleccionar palabra derecha' })
-vim.keymap.set('v', '<C-S-h>', 'abaw', { desc = 'Extender a palabra izquierda' })
-vim.keymap.set('v', '<C-S-l>', 'aw', { desc = 'Extender a palabra derecha' })
+--- Shift+Flecha para selección carácter a carácter (comportamiento clásico)
+vim.keymap.set('n', '<S-Right>', 'vl', {desc = 'Seleccionar carácter a la derecha'})
+vim.keymap.set('n', '<S-Left>', 'vh', {desc = 'Seleccionar carácter a la izquierda'})
+vim.keymap.set('n', '<S-Down>', 'vj', {desc = 'Seleccionar línea abajo'})
+vim.keymap.set('n', '<S-Up>', 'vk', {desc = 'Seleccionar línea arriba'})
 
--- ============================================
--- NOTA: Preservamos Ctrl+i y Ctrl+o (saltos en historial)
--- ============================================
--- Ctrl+i = saltar ADELANTE en jumplist
--- Ctrl+o = saltar ATRÁS en jumplist (útil para volver)
 
--- 2. Movimiento entre ventanas (SPLITS) se reasigna a LIDER + h/j/k/l
---    Como tu líder es ';', presionar ';h' te moverá a la izquierda, etc.
-vim.keymap.set('n', '<leader>h', '<C-w>h', { desc = 'Mover a ventana IZQUIERDA' })
-vim.keymap.set('n', '<leader>j', '<C-w>j', { desc = 'Mover a ventana ABAJO' })
-vim.keymap.set('n', '<leader>k', '<C-w>k', { desc = 'Mover a ventana ARRIBA' })
-vim.keymap.set('n', '<leader>l', '<C-w>l', { desc = 'Mover a ventana DERECHA' })
 
--- 3. (BONUS) Para cerrar la ventana actual rápidamente
+-- Desde modo Insert también funciona
+vim.keymap.set('i', '<S-Right>', '<Esc>vl', {desc = 'Seleccionar carácter a la derecha'})
+vim.keymap.set('i', '<S-Left>', '<Esc>vh', {desc = 'Seleccionar carácter a la izquierda'})
+vim.keymap.set('i', '<S-Down>', '<Esc>vj', {desc = 'Seleccionar línea abajo'})
+vim.keymap.set('i', '<S-Up>', '<Esc>vk', {desc = 'Seleccionar línea arriba'})
+
+
+-- ALTERNATIVA 2: Atajos con leader (siempre funcionan)
+vim.keymap.set('n', '<leader>sw', function() visual_select_move('w') end, 
+    {desc = 'Seleccionar siguiente palabra'})
+vim.keymap.set('n', '<leader>sb', function() visual_select_move('b') end,
+    {desc = 'Seleccionar palabra anterior'})
+
+-- PLuss
 vim.keymap.set('n', '<leader>q', '<C-w>c', { desc = 'Cerrar ventana actual' })
-
 vim.keymap.set('i', 'C-,', '<Esc>', {desc = 'salir a modo normal con C-,'})
 
+-- Función para duplicar línea SIN salir del modo Insert
+local function duplicate_line_insert(direction)
+    -- Obtener estado actual SIN cambiar modo
+    local cursor_pos = vim.api.nvim_win_get_cursor(0)
+    local current_line = cursor_pos[1] - 1  -- API usa índice 0
+    local col_pos = cursor_pos[2]
+    
+    -- Obtener contenido de la línea actual
+    local line_content = vim.api.nvim_buf_get_lines(0, current_line, current_line + 1, false)[1] or ''
+    
+    -- Determinar posición de inserción
+    local insert_line = direction == 'down' and (current_line + 1) or current_line
+    
+    -- Insertar la línea duplicada
+    vim.api.nvim_buf_set_lines(0, insert_line, insert_line, false, {line_content})
+    
+    -- Reposicionar cursor (en la misma posición relativa en la nueva línea)
+    local new_line = direction == 'down' and (current_line + 1) or current_line
+    vim.api.nvim_win_set_cursor(0, {new_line + 1, col_pos})
+end
+
+-- Mapeos DIRECTOS desde modo Insert (sin cambiar de modo)
+vim.keymap.set('i', '<C-S-Down>', function() 
+    duplicate_line_insert('down') 
+end, {desc = 'Duplicar línea abajo (sin salir de Insert)'})
+
+vim.keymap.set('i', '<C-S-Up>', function() 
+    duplicate_line_insert('up') 
+end, {desc = 'Duplicar línea arriba (sin salir de Insert)'})
 
 
+
+--Para visual multi
+--
+-- Activar multicursor desde MODO NORMAL y VISUAL (ya con el nuevo atajo <C-m>)
+-- No necesita mapeo extra, el plugin ya responde a <C-m> en estos modos.
+
+-- Activar multicursor desde MODO INSERT (nuevo atajo <C-m>)
+vim.keymap.set('i', '<C-m>', '<Esc><C-m>', { desc = 'Activar multicursor en palabra actual' })
+
+-- (OPCIONAL) Atajos compuestos desde Insert: Activar y añadir cursor arriba/abajo
+vim.keymap.set('i', '<C-A-Up>', '<Esc><C-m><A-S-Up>', { desc = 'Multicursor + cursor arriba' })
+vim.keymap.set('i', '<C-A-Down>', '<Esc><C-m><A-S-Down>', { desc = 'Multicursor + cursor abajo' })
