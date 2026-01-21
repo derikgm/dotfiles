@@ -8,6 +8,7 @@ return {
   require("plugins.cmp"),
   require("plugins.formatter"),
   require("plugins.toggleterm"),
+  require("plugins.ale"),
   -- require("plugins.lint"),
-  require("plugins.lsp"),
+
 }
