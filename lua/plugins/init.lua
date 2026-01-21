@@ -9,6 +9,6 @@ return {
   require("plugins.formatter"),
   require("plugins.toggleterm"),
   require("plugins.ale"),
-  -- require("plugins.lint"),
-
+  require("plugins.telescope"),
+  require("plugins.visual-multi"),
 }
