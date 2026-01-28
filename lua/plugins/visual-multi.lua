@@ -10,8 +10,8 @@ return {
         ["Select All"] = "<C-A-m>",         -- Nuevo: Ctrl+Alt+m para seleccionar todas
         
         -- Atajos para añadir cursores (usa los que sabes que funcionan)
-        ["Add Cursor Up"] = "<A-S-Up>",     -- Alt+Shift+FlechaArriba
-        ["Add Cursor Down"] = "<A-S-Down>", -- Alt+Shift+FlechaAbajo
+        ["Add Cursor Up"] = "↑",     -- Alt+Shift+FlechaArriba
+        ["Add Cursor Down"] = "<M-O>b", -- Alt+Shift+FlechaAbajo
       }
       vim.g.VM_theme = "purplegray"
     end

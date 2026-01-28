@@ -75,7 +75,7 @@ return {
     })
 
     -- Atajos globales
-    vim.keymap.set('n', '<C-n>', '<Cmd>Neotree toggle<CR>', {desc = 'Abrir/Cerrar explorador'})
+    vim.keymap.set('n', '<C-t>', '<Cmd>Neotree toggle<CR>', {desc = 'Abrir/Cerrar explorador'})
     vim.keymap.set('n', '<leader>e', '<Cmd>Neotree focus<CR>', {desc = 'Enfocar neo-tree'})
     vim.keymap.set('n', '<leader>o', '<Cmd>Neotree reveal<CR>', {desc = 'Revelar archivo actual'})
   end

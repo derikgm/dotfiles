@@ -22,9 +22,12 @@ return {
           luasnip.lsp_expand(args.body)
         end,
       },
+      enabled = function()
+        -- Deshabilitar completamente el autocompletado en archivos markdown
+        return vim.bo.filetype ~= "markdown"
+      end,
       mapping = cmp.mapping.preset.insert({
         ["<C-p>"] = cmp.mapping.select_prev_item(),
-        -- ["<C-n>"] = cmp.mapping.select_next_item(),
         ["<C-Space>"] = cmp.mapping.complete(),
         ["<C-e>"] = cmp.mapping.abort(),
         ["<CR>"] = cmp.mapping.confirm({ select = true }),

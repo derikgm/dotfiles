@@ -11,4 +11,5 @@ return {
   require("plugins.ale"),
   require("plugins.telescope"),
   require("plugins.visual-multi"),
+  -- require("plugins.markdown"),
 }

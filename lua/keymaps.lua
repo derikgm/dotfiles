@@ -83,8 +83,12 @@ vim.keymap.set({'n', 'i'}, '<C-a>', '<Esc>ggVG', {desc = 'Seleccionar todo el te
 -- ============================================
 
 -- 1. Movimiento por PALABRAS 
-vim.keymap.set({'n', 'v'}, '<C-Right>', 'w', { desc = 'Siguiente palabra (como Ctrl+→)' })
-vim.keymap.set({'n', 'v'}, '<C-Left>', 'b', { desc = 'Palabra anterior (como Ctrl+←)' })
+vim.keymap.set({'n', 'v'}, '<C-l>', 'w', { desc = 'Siguiente palabra (como Ctrl+→)' })
+vim.keymap.set({'n', 'v'}, '<C-j>', 'b', { desc = 'Palabra anterior (como Ctrl+←)' })
+
+vim.keymap.set({'i'}, '<M-O>c', '<C-Right>', { desc = 'Siguiente palabra (como Ctrl+→)' })
+vim.keymap.set({'i'}, '<M-O>d', '<C-Left>', { desc = 'Palabra anterior (como Ctrl+←)' })
+
 
 -- ALTERNATIVA 1: Alt+Shift+Flecha (recomendado para terminales)
 vim.keymap.set({'n', 'i'}, '<C-S-Right>', function() 
